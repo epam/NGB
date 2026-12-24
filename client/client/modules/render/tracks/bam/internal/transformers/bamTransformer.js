@@ -63,6 +63,8 @@ function createMinimalRender(block: ServerBlock, ncigar, isSoftClipping = false)
         switch (cigar.string) {
             case 'D':
             case 'M':
+            case '=':
+            case 'X':
             case 'N': {
                 part.length += cigar.length;
             }
@@ -121,6 +123,8 @@ function createNcigarRender(block: ServerBlock, ncigar, isSoftClipping = false):
                 cursor += cigar.length;
             }
                 break;
+            case '=':
+            case 'X':
             case 'M': {
                 cursor += cigar.length;
             }
