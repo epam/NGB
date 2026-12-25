@@ -75,7 +75,7 @@ public class CommandManager {
     private static final String TOKEN_ENV_VAR = "NGB_TOKEN";
 
     /**
-     * Creates {@code CommandManager} for an input {@param command}, loads it's configuration and
+     * Creates {@code CommandManager} for an input {@param command}, loads its configuration and
      * instantiates a handler for the  {@param command}
      * @param command input CLI command
      * @param configuration of the CLI commands

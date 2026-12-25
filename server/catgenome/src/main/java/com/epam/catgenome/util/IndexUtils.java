@@ -548,7 +548,7 @@ public final class IndexUtils {
     }
 
     /**
-     * Fetch gene IDs of genes, affected by variation. The variation is specified by it's start and end indexes
+     * Fetch gene IDs of genes, affected by variation. The variation is specified by its start and end indexes
      *
      * @param intervalMap represents a batch loaded genes form gene file
      * @param start       a start index of the variation

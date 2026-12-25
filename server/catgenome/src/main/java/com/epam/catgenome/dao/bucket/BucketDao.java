@@ -82,7 +82,7 @@ public class BucketDao extends NamedParameterJdbcDaoSupport {
     }
 
     /**
-     * Loads a persisted {@code Bucket} record, specified by it's ID
+     * Loads a persisted {@code Bucket} record, specified by its ID
      * @param bucketId a Bucket ID
      * @return {@code Bucket} instance
      */

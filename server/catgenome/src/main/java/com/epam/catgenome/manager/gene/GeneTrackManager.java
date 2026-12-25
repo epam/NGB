@@ -206,7 +206,7 @@ public class GeneTrackManager {
     }
 
     /**
-     * Fetch gene IDs of genes, affected by variation. The variation is specified by it's start and end indexes
+     * Fetch gene IDs of genes, affected by variation. The variation is specified by its start and end indexes
      *
      * @param start a start index of the variation
      * @param end an end index of the variation

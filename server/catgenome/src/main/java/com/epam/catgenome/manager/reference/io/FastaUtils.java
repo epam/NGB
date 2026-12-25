@@ -92,7 +92,7 @@ public final class FastaUtils {
         indexFasta(fasta, null);
     }
     /**
-     * Helper method for handling an issue with fasta index for difference OS
+     * Helper method for handling an issue with fasta index for different OS
      * @param fasta file to index
      */
     public static void indexFasta(File fasta, File index) {
@@ -170,7 +170,7 @@ public final class FastaUtils {
                     if (basesThisLine == 0) {
                         numBlanks++;
                     } else if (numBlanks >= 1) {
-                        throw new IllegalArgumentException("Empty lines are not allowed in the contings.");
+                        throw new IllegalArgumentException("Empty lines are not allowed in the contigs.");
                     }
                     size += basesThisLine;
                 }

@@ -100,7 +100,7 @@ public class BlastTaskDao extends NamedParameterJdbcDaoSupport {
     }
 
     /**
-     * Loads a {@code Task} instance from the database specified by it's ID
+     * Loads a {@code Task} instance from the database specified by its ID
      * @param id of the task
      * @return a loaded {@code Task} instance or
      *          {@code null} if task with a given ID doesn't exist

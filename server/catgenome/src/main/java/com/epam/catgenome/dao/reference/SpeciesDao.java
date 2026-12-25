@@ -64,7 +64,7 @@ public class SpeciesDao extends NamedParameterJdbcDaoSupport {
     }
 
     /**
-     * Loads a {@code Species} instance from the database specified by it's version
+     * Loads a {@code Species} instance from the database specified by its version
      * @param version of a species
      * @return a loaded {@code Species} instance or
      *          {@code null} if user with a given version
