@@ -6,7 +6,7 @@
 #
 #   ./prepare-track-fixtures.sh
 #
-# Requires: `docker-compose` from .devenv/ (for the CRAM step only), and a built
+# Requires: `docker-compose` from .devenv/ (for the CRAM step and the =/X BAM step), and a built
 # dist/catgenome-psql.jar or dist/catgenome-h2.jar to take htsjdk from.
 #
 # The unit suite reads these same fixtures, but through the managers, with a Spring test context
@@ -14,9 +14,11 @@
 # parsers wants a second pass over a real instance, and that needs the fixtures somewhere the
 # containers can see - they mount only ./data/ngs as /ngs, not /workspace.
 #
-# Three of the eleven files are not copies:
+# Four of the twelve files are not copies:
 #
 #   * the CRAM is generated, because the repo ships none - see BamToCram.java;
+#   * the =/X BAM is generated too, because every aligner we have fixtures from writes plain `M`
+#     - see BamToEqx.java;
 #   * test_seg.seg is human (chrom 1..24) and the only references we have registered are A3
 #     (one 56 kb contig A1) and dm606.X (one 23.5 Mb contig X), so its chrom-1 rows that fall
 #     inside 23.5 Mb are relabelled X;
@@ -78,6 +80,7 @@ fi
 # BOOT-INF/lib is unpacked into the container's /tmp first - unconditionally, because a cached
 # unpack of a jar built before the htsjdk bump will silently write the fixture with the old
 # library. Source-file mode (`java Foo.java`) keeps the converter one reviewable file, no build.
+# The =/X step below reuses this same unpack, so both run in one docker-compose exec.
 ( cd "$DEVENV" && docker-compose exec -T builder bash -lc '
     set -e
     CP=/tmp/p7-htsjdk-cp
@@ -88,6 +91,13 @@ fi
     with-java21 java -cp "$CP/*" scripts/BamToCram.java \
         data/ngs/tracks/agnX1.09-28.trim.dm606.realign.bam \
         data/ngs/dm606.X.fa \
-        data/ngs/tracks/p7_agnX1.cram' ) || exit 1
+        data/ngs/tracks/p7_agnX1.cram
+
+    echo
+    echo "== =/X BAM: agnX1...bam + dm606.X.fa -> p7_agnX1.eqx.bam (+ .bai), written by htsjdk itself"
+    with-java21 java -cp "$CP/*" scripts/BamToEqx.java \
+        data/ngs/tracks/agnX1.09-28.trim.dm606.realign.bam \
+        data/ngs/dm606.X.fa \
+        data/ngs/tracks/p7_agnX1.eqx.bam' ) || exit 1
 
 ls -l "$STAGE" | sed 's/^/   /'

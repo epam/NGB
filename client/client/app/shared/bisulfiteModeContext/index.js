@@ -1,5 +1,9 @@
 const CIGAR = {
     M: 'M',
+    EQ: '=',
+    X: 'X',
+    D: 'D',
+    N: 'N',
     S: 'S',
     H: 'H',
     REG: /\d+[MIDNSHP=X]/img
@@ -76,24 +80,27 @@ export default class BisulfiteModeContext {
 
     // Reconstructs read's sequence by cigar list, different bases (= mismatches)
     // and reference's sequence from read's start index to end of read's length.
-    // In case smth not M put '-', for S - multiplies by count, for H - nothing.
+    // D/N consume reference: push '-' once per base and advance by count. I/P consume no
+    // reference: push nothing, don't advance. S pushes '-' per base, H pushes nothing.
     // If read should be fliped, bases are changed to complementary one and sequence are reversed.
     getReadSequence(index, differentBase, cigarList, items, isFlip) {
         let readSequence = [];
         for (let i = 0; i < cigarList.length; i++) {
             const letter = cigarList[i].slice(-1);
-            const count = cigarList[i].slice(0, -1);
+            const count = parseInt(cigarList[i].slice(0, -1), 10);
             switch (letter) {
+                case CIGAR.EQ:
+                case CIGAR.X:
                 case CIGAR.M:
                     for (let m = 0; m < count; m++) {
                         readSequence.push(items[index + m]);
                     }
-                    if (differentBase) {
-                        for (let d = 0; d < differentBase.length; d++) {
-                            const diffBase = differentBase[d].base;
-                            const base = isFlip ? FLIP_BASE[diffBase] : diffBase;
-                            readSequence[differentBase[d].relativePosition] = base;
-                        }
+                    index += count;
+                    break;
+                case CIGAR.D:
+                case CIGAR.N:
+                    for (let n = 0; n < count; n++) {
+                        readSequence.push('-');
                     }
                     index += count;
                     break;
@@ -107,9 +114,17 @@ export default class BisulfiteModeContext {
                     index += count;
                     break;
                 default:
-                    readSequence.push('-');
-                    index += count;
+                    // I, P: consume no reference and leave no trace in the read's own frame.
                     break;
+            }
+        }
+        // Overlaid once, after the whole sequence is built: relativePosition is absolute, so a
+        // per-run overlay would leave holes for runs not yet pushed that push() never fills.
+        if (differentBase) {
+            for (let d = 0; d < differentBase.length; d++) {
+                const diffBase = differentBase[d].base;
+                const base = isFlip ? FLIP_BASE[diffBase] : diffBase;
+                readSequence[differentBase[d].relativePosition] = base;
             }
         }
         readSequence = isFlip ? readSequence.reverse() : readSequence;
